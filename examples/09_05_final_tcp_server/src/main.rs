@@ -88,10 +88,6 @@ mod tests {
     }
     // ANCHOR_END: mock_write
 
-    // ANCHOR: unpin
-    impl Unpin for MockTcpStream {}
-    // ANCHOR_END: unpin
-
     // ANCHOR: test
     use std::fs;
 
