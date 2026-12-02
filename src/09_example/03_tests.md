@@ -39,11 +39,10 @@ can just return `Poll::Ready`.
 {{#include ../../examples/09_05_final_tcp_server/src/main.rs:mock_write}}
 ```
 
-Lastly, our mock will need to implement `Unpin`, signifying that its location in memory can safely be moved.
-For more information on pinning and the `Unpin` trait, see the section on pinning.
-```rust,ignore
-{{#include ../../examples/09_05_final_tcp_server/src/main.rs:unpin}}
-```
+Both fields of `MockTcpStream` are `Vec<u8>`, which implements `Unpin`.
+Rust therefore implements the `Unpin` auto trait for `MockTcpStream` as well.
+This lets the read and write implementations access the fields mutably through
+`Pin<&mut Self>` and satisfies the connection handler's `Unpin` bound.
 
 Now we're ready to test the `handle_connection` function.
 After setting up the `MockTcpStream` containing some initial data,
