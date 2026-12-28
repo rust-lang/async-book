@@ -13,6 +13,16 @@ they are ready to make progress by calling `wake()`, they are placed back
 onto a queue and `poll` is called again, repeating until the `Future` has
 completed.
 
+Chapter 1 used `futures::executor::block_on` to drive one future. It polls
+that future on the calling thread. If the future returns `Pending`, the
+thread waits for a wakeup before polling again. When the future returns
+`Ready`, `block_on` returns its output to the caller.
+
+Two threads calling `block_on` each run their own polling loop. They don't
+share an event loop. Nesting another call to `futures::executor::block_on`
+on the same thread while the first is running panics. Inside the future,
+use `.await` so the executor can keep driving the task.
+
 In this section, we'll write our own simple executor capable of running a large
 number of top-level futures to completion concurrently.
 
