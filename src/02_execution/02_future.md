@@ -2,8 +2,14 @@
 
 The `Future` trait is at the center of asynchronous programming in Rust.
 A `Future` is an asynchronous computation that can produce a value
-(although that value may be empty, e.g. `()`). A *simplified* version of
-the future trait might look something like this:
+(although that value may be empty, e.g. `()`). In the standard library,
+[`Future::poll`](https://doc.rust-lang.org/std/future/trait.Future.html#tymethod.poll)
+takes a pinned reference to the future and a mutable reference to a `Context`.
+The context provides a `Waker` that identifies the task to wake.
+
+To focus on polling, the next few examples use a teaching trait called
+`SimpleFuture`. It leaves out pinning and uses a plain function pointer
+as a stand-in for the task's waker.
 
 ```rust
 {{#include ../../examples/02_02_future_trait/src/lib.rs:simple_future}}
@@ -17,10 +23,9 @@ when the `Future` is ready to make more progress. When `wake()` is called, the
 executor driving the `Future` will call `poll` again so that the `Future` can
 make more progress.
 
-Without `wake()`, the executor would have no way of knowing when a particular
-future could make progress, and would have to be constantly polling every
-future. With `wake()`, the executor knows exactly which futures are ready to
-be `poll`ed.
+A wakeup tells the executor to poll again. The `fn()` in this example
+can't capture which task to poll, so imagine an executor running just one
+task for now. We'll return to the full signature below.
 
 For example, consider the case where we want to read from a socket that may
 or may not have data available already. If there is data, we can read it
