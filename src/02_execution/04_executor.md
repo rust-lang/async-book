@@ -60,6 +60,11 @@ it inside which can be enqueued onto the executor.
 {{#include ../../examples/02_04_executor/src/lib.rs:spawn_fn}}
 ```
 
+The `poll` method belongs to `std::future::Future`. So where does
+`future.boxed()` come from? The `FutureExt` trait we imported from the
+`futures` crate provides `.boxed()`. It pins the future in a box so the
+executor can store futures of different types in the same kind of task.
+
 To poll futures, we'll need to create a `Waker`.
 As discussed in the [task wakeups section], `Waker`s are responsible
 for scheduling a task to be polled again once `wake` is called. Remember that
