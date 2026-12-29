@@ -16,12 +16,19 @@ Each returns a value that implements the `Future` trait:
 {{#include ../../examples/03_01_async_await/src/lib.rs:async_fn_and_block_examples}}
 ```
 
-As we saw in the first chapter, `async` bodies and other futures are lazy:
-they do nothing until they are run. The most common way to run a `Future`
-is to `.await` it. When `.await` is called on a `Future`, it will attempt
-to run it to completion. If the `Future` is blocked, it will yield control
-of the current thread. When more progress can be made, the `Future` will be picked
-up by the executor and will resume running, allowing the `.await` to resolve.
+As we saw in the first chapter, calling an `async fn` creates a future.
+What happens when the surrounding async function reaches `foo().await`?
+
+* It polls the future returned by `foo()`. If the result is
+  `Poll::Ready(value)`, the `.await` expression evaluates to `value` and
+  execution continues immediately.
+* If the result is `Poll::Pending`, the surrounding future saves its state
+  and returns `Poll::Pending` to its caller. This lets the executor run
+  other tasks on the thread. When the task is woken and polled again,
+  it resumes by polling the same inner future.
+
+In particular, `.await` doesn't start a separate task, and an immediately
+ready future needn't yield control to the executor.
 
 ## `async` Lifetimes
 
