@@ -32,6 +32,10 @@ field of concurrent programming:
   which makes them easy to use. Like async, they can also support a large
   number of tasks. However, they abstract away low-level details that
   are important for systems programming and custom runtime implementors.
+- **Async in Rust** lets a task yield control when it reaches an `.await`
+  and the future it's waiting for isn't ready. The executor can then run
+  other tasks on the same thread. When the future can make progress,
+  it wakes the task so the executor can poll it again.
 - **The actor model** divides all concurrent computation into units called
   actors, which communicate through fallible message passing, much like
   in distributed systems. The actor model can be efficiently implemented, but it leaves
