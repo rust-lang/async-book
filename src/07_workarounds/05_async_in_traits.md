@@ -1,16 +1,36 @@
 # `async` in Traits
 
-Currently, `async fn` cannot be used in traits on the stable release of Rust.
-Since the 17th November 2022, an MVP of async-fn-in-trait is available on the nightly
-version of the compiler tool chain, [see here for details](https://blog.rust-lang.org/inside-rust/2022/11/17/async-fn-in-trait-nightly.html).
+Since [Rust 1.75](https://blog.rust-lang.org/2023/12/28/Rust-1.75.0/),
+you can write `async fn` in a trait on stable Rust. For example, a caller
+can use a generic parameter to select the implementation:
 
-In the meantime, there is a work around for the stable tool chain using the
-[async-trait crate from crates.io](https://github.com/dtolnay/async-trait).
+```rust,edition2021
+trait Fetch {
+    async fn fetch(&self) -> u32;
+}
 
-Note that using these trait methods will result in a heap allocation
-per-function-call. This is not a significant cost for the vast majority
-of applications, but should be considered when deciding whether to use
-this functionality in the public API of a low-level function that is expected
-to be called millions of times a second.
+struct Cache;
 
-Last updates: https://blog.rust-lang.org/2023/12/21/async-fn-rpit-in-traits.html
+impl Fetch for Cache {
+    async fn fetch(&self) -> u32 {
+        42
+    }
+}
+
+async fn load(source: &impl Fetch) -> u32 {
+    source.fetch().await
+}
+```
+
+Each implementation can return a different concrete future type. The
+compiler knows which one to use in `load`, so the method needs no allocation
+just to return its future.
+
+What if you want to choose the implementation at runtime? Changing
+`&impl Fetch` to `&dyn Fetch` above won't compile because the `async`
+method makes this trait incompatible with dynamic dispatch. The
+[`async-trait` crate](https://docs.rs/async-trait/) can provide a common
+return type by boxing the future, at the cost of an allocation per call.
+
+For public traits, also consider whether callers need the returned future
+to implement `Send`. See the [Async Working Group's guidance](https://blog.rust-lang.org/2023/12/21/async-fn-rpit-in-traits/).
